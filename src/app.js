@@ -139,12 +139,17 @@ async function ask() {
   $('ask').disabled = true;
   try {
     const t0 = Date.now();
-    const out = await state.engine.followUp(buildFollowUpPrompt(state.last.redacted, q, $('lang').value));
+    // Redact the letter and the question together so placeholders stay consistent and
+    // personal data typed into the question never leaves the device either.
+    const SEP = '\n\u241E\n';
+    const joint = redact(state.last.letter + SEP + q);
+    const [redLetter, redQ] = joint.text.split(SEP);
+    const out = await state.engine.followUp(buildFollowUpPrompt(redLetter, redQ ?? q, $('lang').value));
     const { rehydrate } = await import('./core/redact.js');
-    const map = redact(state.last.letter).map;
+    const src = out.inferenceSource || 'unknown';
     $('answer').hidden = false;
-    $('answer').textContent = rehydrate(out.text, map);
-    addLedger({ at: new Date().toISOString(), task: 'follow-up question', inferenceSource: out.inferenceSource || 'on_device', leftDevice: out.inferenceSource === 'in_cloud', charsSent: state.last.redacted.length, redactions: Object.keys(map).length, ms: Date.now() - t0 });
+    $('answer').textContent = `${src === 'on_device' ? '🔒 on your device' : '☁️ cloud, redacted text'} — ${rehydrate(out.text, joint.map)}`;
+    addLedger({ at: new Date().toISOString(), task: 'follow-up question', inferenceSource: src, leftDevice: src !== 'on_device', charsSent: redLetter.length + (redQ || '').length, redactions: Object.keys(joint.map).length, ms: Date.now() - t0 });
   } catch (e) {
     $('answer').hidden = false; $('answer').textContent = `Could not answer: ${e.message}`;
   } finally { $('ask').disabled = false; }

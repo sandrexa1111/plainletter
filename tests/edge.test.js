@@ -169,3 +169,17 @@ test('pipeline: omission guard lists a period the model ignored; invented placeh
 test('pipeline: model returning prose instead of JSON fails loudly, never silently', async () => {
   await assert.rejects(analyzeLetter('Letter text 2026-11-20', engine('I cannot help with that.', { device: true })), /JSON/);
 });
+
+test('follow-up prompt names the language and keeps the question delimited', async () => {
+  const { buildFollowUpPrompt } = await import('../src/core/pipeline.js');
+  const p = buildFollowUpPrompt('[PERSON_1] must pay.', 'Can [PERSON_1] pay later?', 'lt');
+  assert.match(p, /Answer in Lithuanian/);
+  assert.match(p, /--- QUESTION ---\nCan \[PERSON_1\] pay later\?/);
+});
+
+test('letter and question redacted jointly share placeholders', () => {
+  const SEP = '\n\u241E\n';
+  const j = redact('Dear Ms. Nino Beridze, write to a@b.lt' + SEP + 'Can I email a@b.lt instead?');
+  const [l, q] = j.text.split(SEP);
+  assert.ok(l.includes('[EMAIL_1]') && q.includes('[EMAIL_1]'));
+});

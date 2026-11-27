@@ -1,7 +1,7 @@
 import { redact, rehydrate, totalRedactions, unresolvedPlaceholders } from './redact.js';
 import { decideRoute, Route } from './router.js';
 import { candidateDeadlines, verifyDates } from './deadlines.js';
-import { buildPrompt, parseModelJson, normalizeResult } from './schema.js';
+import { buildPrompt, parseModelJson, normalizeResult, TARGET_LANGUAGES } from './schema.js';
 
 /** Whitespace/case-insensitive "does this quote appear in the letter". */
 export function quoteInText(quote, text) {
@@ -83,7 +83,7 @@ export async function analyzeLetter(letterText, engine, opts = {}) {
 export function buildFollowUpPrompt(redactedLetter, question, targetLang = 'en') {
   return [
     'Answer the question about the official letter below. Use only facts in the letter; if the letter does not say, answer that it does not say and suggest who to ask.',
-    `Answer in ${targetLang === 'en' ? 'English' : targetLang}. Keep placeholders such as [PERSON_1] unchanged. Max 4 sentences.`,
+    `Answer in ${TARGET_LANGUAGES[targetLang] || 'English'}. Keep placeholders such as [PERSON_1] unchanged. Max 4 sentences.`,
     '--- LETTER ---', redactedLetter, '--- QUESTION ---', question,
   ].join('\n');
 }

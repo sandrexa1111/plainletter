@@ -24,6 +24,11 @@ const ok = (c, m) => { if (!c) throw new Error('FAIL: ' + m); console.log('ok -'
   const t1 = await page.$eval('#resultCard', (e) => e.innerText);
   ok(/DEMO/.test(t1), 'demo mode is labelled');
   ok(/2026-12-07/.test(t1), 'per 10 darbo dienų from 2026-11-23 → 2026-12-07');
+  await page.type('#question', 'Can I pay in two parts?');
+  await page.$eval('#ask', (b) => b.click());
+  await page.waitForFunction(() => !document.getElementById('answer').hidden, { timeout: 10000 });
+  const ans = await page.$eval('#answer', (e) => e.textContent);
+  ok(/on your device|cloud, redacted/.test(ans), 'follow-up answer says where it ran');
 
   // 2. Long letter → consent required → preview contains no PII → cloud (simulated) result rehydrated.
   await load('', 'samples/insurance-long-en.txt');

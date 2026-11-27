@@ -35,14 +35,15 @@ flowchart TD
  └──────────────────────────────────────────────┘
 ```
 
-## What the tests prove (`npm test`, 50 tests, no dependencies)
+## What the tests prove (`npm test`, 52 tests, no dependencies)
 - **Privacy guard:** a raw request answered `in_cloud` is rejected; the cloud prompt never contains the sample letters' names, emails, phones, IBANs, personal codes, passport or addresses (dataset test over all 7 samples in `samples/manifest.json`).
 - **Re-hydration** restores every letter exactly, tolerates mangled placeholders (`[EMAIL 1]`, `[ person_1 ]`) and flags placeholders the model invented.
 - **Deadlines:** ISO, `15.12.2026`, `2026.12.15`, US-only `12/15/2026`, English and Lithuanian month names, leap years; "within 14 days", "per 10 darbo dienų", "per 5 darbo dienas"; **working days skip weekends and Lithuanian public holidays (incl. Easter Monday, 24–26 Dec)**; a deadline falling on a non-working day is accepted when rolled to the next working day (LT Civil Code art. 1.121) and annotated.
 - **Omission guard:** a period in the letter that the model did not turn into a deadline is listed as "⚠ the letter says … which the model did not list".
 - **Model output:** fenced JSON, prose with braces after the object, braces inside strings, truncated JSON (fails loudly), garbage shapes normalised.
 - **Calendar:** RFC 5545 escaping, UTF-8-safe 75-octet folding, 31 Dec rolls into the next year.
-- `npm run e2e` (headless Chrome, DEMO mode): Lithuanian working-day deadline, long-letter consent flow with redacted preview, privacy ledger, Georgian sample.
+- **Follow-up questions** are redacted together with the letter, so personal data typed into a question is also never sent.
+- `npm run e2e` (headless Chrome, DEMO mode): Lithuanian working-day deadline, follow-up answer labelled with where it ran, long-letter consent flow with redacted preview, privacy ledger, Georgian sample.
 
 ## Screenshots (DEMO mode, no AI — real UI renders)
 
@@ -80,7 +81,7 @@ Every AI request in the session is listed: on-device or cloud, characters sent, 
 2. Copy `src/firebase-config.example.js` to `src/firebase-config.js` and fill in the web config and site key. For local runs set `appCheckDebug: true` and register the printed debug token in the console (never commit it).
 3. Chrome 139+ desktop: enable `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, restart.
 4. `npm run serve` → open http://localhost:5173. Without a config, the app runs in a clearly labelled **DEMO mode (no AI)** so the interface can be explored.
-5. `npm test` runs 50 unit tests (see above). No dependencies needed. `npm run e2e` runs the browser smoke test (needs `puppeteer-core` and Chrome).
+5. `npm test` runs 52 unit tests (see above). No dependencies needed. `npm run e2e` runs the browser smoke test (needs `puppeteer-core` and Chrome).
 6. Deploy: `firebase deploy --only hosting`.
 
 ## Project layout
