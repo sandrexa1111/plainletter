@@ -2,3 +2,9 @@ node_modules/
 .firebase/
 *.log
 src/firebase-config.js
+.env
+*.env
+.env.*
+secrets/
+*.pem
+*.key
