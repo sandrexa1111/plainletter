@@ -52,6 +52,7 @@ async function explain({ consent = false } = {}) {
     const res = await analyzeLetter(text, state.engine, {
       targetLang: $('lang').value,
       cloudConsent: consent,
+      forceCloud: new URLSearchParams(location.search).has('forcecloud'),
       onDeviceMaxChars: state.engine.settings.onDeviceMaxChars,
     });
     showRoute(res.reason, res.route);
