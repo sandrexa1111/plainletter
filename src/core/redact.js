@@ -10,8 +10,13 @@ const RULES = [
   { type: 'CARD', re: /\b(?:\d[ -]?){13,19}\b/g, validate: luhn },
   // Lithuanian personal code (asmens kodas): 11 digits, first digit 1-6.
   { type: 'PERSONAL_CODE', re: /\b[1-6]\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])\d{4}\b/g },
+  // Georgian personal number (პირადი ნომერი, 11 digits) and other national IDs after a keyword.
+  { type: 'PERSONAL_CODE', re: /(?:personal (?:no\.?|number|code)|ID (?:no\.?|number)|asmens kodas|a\.k\.|პირადი ნომერი|პ\/ნ)\s*[:#]?\s*(\d{9,11})\b/gi, group: 1 },
   // Phone numbers: international (+370 ..., +995 ...) or 00-prefixed.
   { type: 'PHONE', re: /(?:\+|\b00)\d{1,3}[ ()-]*\d{1,4}(?:[ ()-]*\d{2,4}){2,4}\b/g },
+  // Local Lithuanian mobile (8 612 34567) and Georgian mobile (5XX XX XX XX).
+  { type: 'PHONE', re: /\b8[ -]?6\d{2}[ -]?\d{2}[ -]?\d{3}\b/g },
+  { type: 'PHONE', re: /\b5\d{2}[ -]\d{2}[ -]\d{2}[ -]\d{2}\b/g },
   // Passport / ID document numbers following a keyword.
   { type: 'DOC_NUMBER', re: /\b(?:passport|pasas|paso|ID card|asmens tapatybės kortelė|document|dokumento)\s*(?:no\.?|nr\.?|number|numeris)?\s*[:#]?\s*([A-Z0-9]{6,12})\b/gi, group: 1 },
   // Case / reference numbers after a keyword.
@@ -71,10 +76,16 @@ export function redact(text, opts = {}) {
 }
 
 /** Put original values back into a string or any JSON-like value. */
+// Models sometimes mangle placeholders: "[EMAIL 1]", "[ EMAIL_1 ]", "[email_1]".
+const PLACEHOLDER_LOOSE = /\[\s*([A-Za-z]+(?:_[A-Za-z]+)*)[ _](\d+)\s*\]/g;
+
 export function rehydrate(value, map) {
   if (value == null) return value;
   if (typeof value === 'string') {
-    return value.replace(/\[[A-Z_]+_\d+\]/g, (k) => (k in map ? map[k] : k));
+    return value.replace(PLACEHOLDER_LOOSE, (k, type, n) => {
+      const key = `[${type.toUpperCase()}_${n}]`;
+      return key in map ? map[key] : k;
+    });
   }
   if (Array.isArray(value)) return value.map((v) => rehydrate(v, map));
   if (typeof value === 'object') {
@@ -87,4 +98,15 @@ export function rehydrate(value, map) {
 
 export function totalRedactions(counts) {
   return Object.values(counts || {}).reduce((a, b) => a + b, 0);
+}
+
+/** Placeholders left in a value after rehydration (the model invented or mangled them). */
+export function unresolvedPlaceholders(value) {
+  const s = JSON.stringify(value ?? '');
+  return [...new Set(s.match(/\[[A-Z]+(?:_[A-Z]+)*_\d+\]/g) || [])];
+}
+
+/** Preview spans for the UI: what will be hidden before anything leaves the device. */
+export function redactionPreview(map) {
+  return Object.entries(map || {}).map(([key, value]) => ({ key, type: key.slice(1, key.lastIndexOf('_')), length: value.length }));
 }

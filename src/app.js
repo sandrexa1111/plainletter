@@ -105,7 +105,12 @@ function renderResult(res) {
     <li><span class="date">${esc(d.date)}</span> — ${esc(d.what)}
       ${d.verified && d.quoteFound ? '<span class="ok">✔ verified</span>' : `<span class="warn">⚠ check</span>`}
       ${d.evidence ? `<span class="muted small">(${esc(d.evidence)})</span>` : ''}
+      ${d.note ? `<div class="warn small">${esc(d.note)}</div>` : ''}
       ${d.quote ? `<blockquote>“${esc(d.quote)}”</blockquote>` : ''}</li>`).join('') || '<li class="muted">No deadlines found</li>';
+  $('rDeadlines').innerHTML += (r.parserOnly || []).map((p) => `
+    <li><span class="date">${esc(p.date)}</span> — <span class="warn">⚠ the letter says “${esc(p.raw)}”, which the model did not list</span>
+      <span class="muted small">(counted from ${esc(p.from)}; check whether it counts from the day you received the letter)</span></li>`).join('');
+  $('rDeadlines').innerHTML += (r.warnings || []).map((w) => `<li class="warn small">${esc(w)}</li>`).join('');
   $('rActions').innerHTML = r.actions.map((a) => `<li>${esc(a)}</li>`).join('');
   $('rQuestions').innerHTML = r.questions_to_ask.map((q) => `<li>${esc(q)}</li>`).join('') || '<li class="muted">—</li>';
   $('ics').disabled = !r.deadlines.some((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.date));

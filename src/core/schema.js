@@ -54,13 +54,23 @@ export function parseModelJson(raw) {
   const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
   if (fence) s = fence[1].trim();
   const start = s.indexOf('{');
-  const end = s.lastIndexOf('}');
-  if (start < 0 || end <= start) throw new Error('Model did not return JSON');
+  if (start < 0) throw new Error('Model did not return JSON');
+  // Find the matching closing brace (string-aware), so trailing prose with braces is ignored.
+  let depth = 0; let inStr = false; let esc = false; let end = -1;
+  for (let i = start; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') inStr = true;
+    else if (c === '{') depth++;
+    else if (c === '}') { depth--; if (depth === 0) { end = i; break; } }
+  }
+  if (end < 0) throw new Error('Model returned truncated JSON');
   return JSON.parse(s.slice(start, end + 1));
 }
 
 /** Fill defaults so the UI never renders undefined. */
 export function normalizeResult(r) {
+  r = r && typeof r === 'object' ? r : {};
   const arr = (v) => (Array.isArray(v) ? v.filter((x) => x != null && x !== '') : []);
   return {
     language: r.language || 'unknown',
@@ -69,7 +79,7 @@ export function normalizeResult(r) {
     summary: r.summary || '',
     what_they_want: r.what_they_want || '',
     urgency: ['low', 'medium', 'high'].includes(r.urgency) ? r.urgency : 'medium',
-    deadlines: arr(r.deadlines).map((d) => ({ date: String(d.date || ''), what: String(d.what || ''), quote: String(d.quote || '') })),
+    deadlines: arr(r.deadlines).filter((d) => typeof d === 'object').map((d) => ({ date: String(d.date || ''), what: String(d.what || ''), quote: String(d.quote || '') })),
     actions: arr(r.actions).map(String),
     documents_needed: arr(r.documents_needed).map(String),
     questions_to_ask: arr(r.questions_to_ask).map(String),

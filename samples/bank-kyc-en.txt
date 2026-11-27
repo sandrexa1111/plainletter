@@ -1,0 +1,18 @@
+Northbridge Bank AB (fictional example)
+Konstitucijos pr. 21, Vilnius
+Date: 24 November 2026
+Our ref: KYC-2026-55190
+
+Dear Mr. Tornike Lomidze,
+
+As part of our legal obligations under anti-money-laundering rules, we must keep the information about our clients up to date.
+Our records show that the identity document we hold for you (passport no. 13AB45678) expired on 02.11.2026.
+
+Please upload a copy of a valid identity document and complete the client questionnaire in the mobile app within 30 days of the date of this letter.
+If we do not receive the documents by 24 December 2026, we will have to restrict outgoing payments from your account LT60 3250 0123 4567 8910 and from the card ending in 4821 until the information is updated.
+
+You do not need to visit a branch. If you have questions, call us on +370 5 200 1234 (Mon–Fri 8:00–18:00) or write to support@northbridge.example.
+Please do not reply to this letter by e-mail with copies of your documents.
+
+Kind regards,
+Client Due Diligence Team

@@ -1,4 +1,4 @@
-import { redact, rehydrate, totalRedactions } from './redact.js';
+import { redact, rehydrate, totalRedactions, unresolvedPlaceholders } from './redact.js';
 import { decideRoute, Route } from './router.js';
 import { candidateDeadlines, verifyDates } from './deadlines.js';
 import { buildPrompt, parseModelJson, normalizeResult } from './schema.js';
@@ -51,6 +51,14 @@ export async function analyzeLetter(letterText, engine, opts = {}) {
   const letterDate = parsed.letter_date && /^\d{4}-\d{2}-\d{2}$/.test(parsed.letter_date) ? parsed.letter_date : undefined;
   const deadlines = verifyDates(parsed.deadlines, text, letterDate).map((d) => ({ ...d, quoteFound: quoteInText(d.quote, text) }));
 
+  // Omission guard: periods the parser found that the model did not turn into a deadline.
+  const cand = candidateDeadlines(text, letterDate);
+  const reported = new Set(deadlines.map((d) => d.date));
+  const parserOnly = cand.relative
+    .filter((r) => !reported.has(r.date) && !(r.rolled && reported.has(r.rolled)))
+    .map((r) => ({ date: r.rolled || r.date, raw: r.raw, from: cand.letterDate }));
+  const warnings = unresolvedPlaceholders(parsed).map((p) => `The model returned ${p}, which is not one of your redacted items.`);
+
   const ledgerEntry = {
     at: new Date().toISOString(),
     task: 'explain letter',
@@ -66,7 +74,7 @@ export async function analyzeLetter(letterText, engine, opts = {}) {
     route: decision.route,
     reason: decision.reason,
     redaction: { counts: red.counts, preview: red.text },
-    result: { ...parsed, deadlines },
+    result: { ...parsed, deadlines, parserOnly, warnings },
     ledgerEntry,
   };
 }

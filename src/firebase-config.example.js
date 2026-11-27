@@ -10,7 +10,9 @@ export default {
     messagingSenderId: '',
     appId: '',
   },
+  // App Check: fill ONE of these (Enterprise preferred; v3 needs no billing).
   recaptchaEnterpriseSiteKey: '',
+  recaptchaV3SiteKey: '',
   // For local demos only: true prints a debug token in the console that you
   // register in Firebase console > App Check > Manage debug tokens.
   appCheckDebug: false,

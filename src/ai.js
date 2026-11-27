@@ -16,10 +16,11 @@ export async function createFirebaseEngine(cfg, { onProgress } = {}) {
 
   // App Check is enforced for Firebase AI Logic. Debug tokens are used for local/demo runs.
   if (cfg.appCheckDebug) self.FIREBASE_APPCHECK_DEBUG_TOKEN = cfg.appCheckDebug === true ? true : cfg.appCheckDebug;
-  appCheck.initializeAppCheck(app, {
-    provider: new appCheck.ReCaptchaEnterpriseProvider(cfg.recaptchaEnterpriseSiteKey),
-    isTokenAutoRefreshEnabled: true,
-  });
+  // reCAPTCHA Enterprise is preferred; reCAPTCHA v3 works as a no-billing alternative.
+  const provider = cfg.recaptchaEnterpriseSiteKey
+    ? new appCheck.ReCaptchaEnterpriseProvider(cfg.recaptchaEnterpriseSiteKey)
+    : new appCheck.ReCaptchaV3Provider(cfg.recaptchaV3SiteKey);
+  appCheck.initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
 
   // Remote Config: tune the on-device budget and the cloud model without a redeploy.
   const remote = rc.getRemoteConfig(app);

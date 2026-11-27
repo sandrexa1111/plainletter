@@ -1,0 +1,120 @@
+{
+  "_note": "All letters are fictional. Expected values are used by tests/samples.test.js.",
+  "migration-lt.txt": {
+    "lang": "lt",
+    "pii": [
+      "Nino Beridze",
+      "nino.beridze@example.com",
+      "+370 612 34567",
+      "Žirmūnų g. 12-34"
+    ],
+    "dates": [
+      "2026-11-20",
+      "2027-01-15"
+    ],
+    "relative": [
+      "per 14 dienų"
+    ]
+  },
+  "deposit-en.txt": {
+    "lang": "en",
+    "pii": [
+      "Giorgi Kapanadze",
+      "accounts@northgate-lettings.example",
+      "+44 20 7946 0958",
+      "7 Linden Avenue"
+    ],
+    "dates": [
+      "2026-11-27",
+      "2026-12-31",
+      "2026-12-12"
+    ],
+    "relative": [
+      "within 10 working days",
+      "within 14 days"
+    ]
+  },
+  "tax-en.txt": {
+    "lang": "en",
+    "pii": [
+      "Tamar Lomidze",
+      "48801151234",
+      "LT12 1000 0111 0100 1000"
+    ],
+    "dates": [
+      "2026-11-18",
+      "2026-12-15"
+    ],
+    "relative": [
+      "within 20 days"
+    ]
+  },
+  "utility-lt.txt": {
+    "lang": "lt",
+    "pii": [
+      "Giorgi Kapanadze",
+      "Kalvarijų g. 88-15",
+      "8 655 12345",
+      "LT12 7300 0101 2345 6789",
+      "klientai@example.lt"
+    ],
+    "dates": [
+      "2026-11-23"
+    ],
+    "relative": [
+      "per 10 darbo dienų",
+      "per 5 darbo dienas"
+    ]
+  },
+  "bank-kyc-en.txt": {
+    "lang": "en",
+    "pii": [
+      "Tornike Lomidze",
+      "13AB45678",
+      "LT60 3250 0123 4567 8910",
+      "+370 5 200 1234",
+      "support@northbridge.example"
+    ],
+    "dates": [
+      "2026-11-24",
+      "2026-11-02",
+      "2026-12-24"
+    ],
+    "relative": [
+      "within 30 days"
+    ]
+  },
+  "revenue-ge.txt": {
+    "lang": "ka",
+    "pii": [
+      "01001012345",
+      "levan.chkheidze@example.ge",
+      "+995 599 12 34 56"
+    ],
+    "dates": [
+      "2026-11-18",
+      "2026-03-31",
+      "2026-12-10"
+    ],
+    "relative": []
+  },
+  "insurance-long-en.txt": {
+    "lang": "en",
+    "pii": [
+      "Ana Gelashvili",
+      "ana.gelashvili@example.com",
+      "LT47 7044 0600 0123 4567",
+      "+370 37 400 900"
+    ],
+    "dates": [
+      "2026-11-16",
+      "2027-01-01",
+      "2027-01-05"
+    ],
+    "relative": [
+      "within 21 days",
+      "within 10 days"
+    ],
+    "longerThanOnDeviceBudget": true
+  }
+}
