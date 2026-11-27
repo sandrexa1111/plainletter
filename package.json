@@ -1,0 +1,11 @@
+{
+  "name": "plainletter",
+  "version": "1.0.0",
+  "description": "Understand official letters privately: Gemini Nano on-device first, redacted cloud fallback, via Firebase AI Logic hybrid inference.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "serve": "python3 -m http.server 5173"
+  }
+}

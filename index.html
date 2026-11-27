@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Plainletter — understand official letters, privately</title>
+  <meta name="description" content="Plainletter explains official letters in plain language. The full letter stays on your device with Gemini Nano; only redacted text ever reaches the cloud." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true">✉</span> Plainletter</div>
+    <div id="engineBadge" class="badge" title="Which engine is active">Starting…</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Understand any official letter. Keep it private.</h1>
+      <p>Paste or photograph a letter from the migration office, the tax office, a landlord or a bank. Plainletter explains it in your language, pulls out every deadline with the exact sentence that states it, and lets you add them to your calendar.</p>
+      <p class="privacy-line"><strong>Privacy rule:</strong> the full letter is only ever read by <em>Gemini Nano on your device</em>. If the cloud is needed, names, personal codes, addresses, phone numbers, emails and account numbers are removed on your device first — and you see exactly what is sent.</p>
+    </section>
+
+    <section class="card" id="inputCard">
+      <div class="row between">
+        <h2>1. Your letter</h2>
+        <div class="row gap">
+          <label class="sr" for="sample">Load a sample</label>
+          <select id="sample">
+            <option value="">Try a sample…</option>
+            <option value="samples/migration-lt.txt">Migration office (Lithuanian)</option>
+            <option value="samples/deposit-en.txt">Landlord deposit (English)</option>
+            <option value="samples/tax-en.txt">Tax notice (English)</option>
+          </select>
+          <label class="button secondary" for="photo">📷 Photo</label>
+          <input id="photo" type="file" accept="image/png,image/jpeg" hidden />
+        </div>
+      </div>
+      <textarea id="letter" rows="12" placeholder="Paste the letter text here…"></textarea>
+      <div class="row between wrap">
+        <div class="row gap wrap">
+          <label for="lang">Explain in</label>
+          <select id="lang"></select>
+          <span id="charCount" class="muted">0 characters</span>
+        </div>
+        <button id="explain" class="button primary" disabled>Explain this letter</button>
+      </div>
+      <div id="routeBox" class="route" hidden></div>
+      <div id="consentBox" class="consent" hidden>
+        <p id="consentText"></p>
+        <details open><summary>Exactly what would be sent (redacted on your device)</summary><pre id="redactedPreview"></pre></details>
+        <label class="row gap"><input type="checkbox" id="consent" /> Send only this redacted text to the cloud model</label>
+        <button id="consentGo" class="button primary" disabled>Continue with the cloud</button>
+      </div>
+    </section>
+
+    <section class="card" id="resultCard" hidden>
+      <div class="row between wrap">
+        <h2>2. What it means</h2>
+        <span id="whereRan" class="pill"></span>
+      </div>
+      <div class="grid2">
+        <div>
+          <p class="label">From</p><p id="rSender" class="strong"></p>
+          <p class="label">In short</p><p id="rSummary"></p>
+          <p class="label">What you need to do</p><p id="rWant" class="strong"></p>
+        </div>
+        <div>
+          <p class="label">Urgency</p><p id="rUrgency" class="urgency"></p>
+          <p class="label">Documents to prepare</p><ul id="rDocs"></ul>
+        </div>
+      </div>
+      <h3>Deadlines</h3>
+      <p class="muted small">Every date is checked against the letter. <span class="ok">✔ verified</span> means the date (or the period that produces it) is in the letter; <span class="warn">⚠ check</span> means you should confirm it yourself.</p>
+      <ol id="rDeadlines" class="deadlines"></ol>
+      <div class="row gap wrap"><button id="ics" class="button secondary">📅 Add deadlines to calendar (.ics)</button></div>
+      <h3>Step by step</h3><ol id="rActions"></ol>
+      <h3>Questions you could ask them</h3><ul id="rQuestions"></ul>
+
+      <div class="followup">
+        <h3>Ask about this letter</h3>
+        <p class="muted small">Follow-up questions use the redacted letter and run on-device when possible, in the cloud otherwise.</p>
+        <div class="row gap"><input id="question" placeholder="e.g. Can I submit the documents in English?" /><button id="ask" class="button secondary">Ask</button></div>
+        <div id="answer" class="answer" hidden></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Privacy ledger</h2>
+      <p class="muted small">Every AI request this session: where it ran and what left your device. Nothing is stored on a server.</p>
+      <table class="ledger"><thead><tr><th>Time</th><th>Task</th><th>Ran</th><th>Left device</th><th>Chars sent</th><th>Redactions</th><th>ms</th></tr></thead><tbody id="ledger"></tbody></table>
+    </section>
+  </main>
+  <footer class="muted small">Plainletter explains letters; it is not legal advice. Always confirm deadlines with the sender. Built with Firebase AI Logic hybrid inference (Gemini Nano in Chrome + Gemini in the cloud), App Check and Remote Config.</footer>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
